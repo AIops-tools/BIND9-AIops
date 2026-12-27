@@ -8,11 +8,10 @@ import threading
 from collections.abc import Callable
 from typing import Any, Optional
 
-from mcp.server import MCPServer
-
 from bind9_aiops import __version__
 from bind9_aiops.connection import BindCommandError, BindWriteUncertainError, ConnectionManager
 from bind9_aiops.governance import mark_unknown, sanitize
+from bind9_aiops.mcp_server._protocol import OutcomeMCPServer
 
 logger = logging.getLogger(__name__)
 _ERROR_MAX = 800
@@ -46,7 +45,7 @@ def tool_errors(shape: str = "dict") -> Callable:
     return decorator
 
 
-mcp = MCPServer(
+mcp = OutcomeMCPServer(
     "bind9-aiops",
     version=__version__,
     instructions=(
