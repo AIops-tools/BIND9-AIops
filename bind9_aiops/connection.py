@@ -99,7 +99,12 @@ class BindConnection:
             "+answer",
         ]
         result = self._command(argv)
-        match = re.search(r"\bstatus:\s*([A-Z]+)", result["output"])
+        match = re.search(
+            r"^;; ->>HEADER<<-.*?\bstatus:\s*([A-Z0-9]+)\b", result["output"], re.MULTILINE,
+        )
+        flags = re.search(r"^;; flags:\s*([^;]*)", result["output"], re.MULTILINE)
+        if flags and "tc" in flags.group(1).split():
+            result["truncated"] = True
         result.update(
             {
                 "name": name,

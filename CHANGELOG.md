@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.2.4 — 2026-12-29
+
+- Treat failed, truncated, missing or malformed SOA answers as incomplete even when dig exits zero. Match the requested owner and check serial bounds. Expand command and preview coverage.
 
 - Add layered PR/push CI, weekly full/compatibility runs, and full release checks with verified wheel artifacts.
 

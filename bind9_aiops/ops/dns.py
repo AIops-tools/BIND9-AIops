@@ -68,14 +68,17 @@ def query(conn: BindConnection, name: str, rrtype: str = "A") -> dict:
 def _soa_serial(result: dict) -> int | None:
     if result.get("rcode") != "NOERROR" or result.get("truncated"):
         return None
+    zone = result.get("name", "").rstrip(".").lower()
     for line in result["output"].splitlines():
-        if line.startswith(";") or "\tSOA\t" not in line:
+        if not line or line.startswith(";"):
             continue
-        tokens = re.split(r"\s+", line.strip())
-        if "SOA" in tokens:
-            i = tokens.index("SOA")
-            if len(tokens) > i + 3 and tokens[i + 3].isdigit():
-                return int(tokens[i + 3])
+        tokens = line.split()
+        if len(tokens) < 11 or tokens[2:4] != ["IN", "SOA"]:
+            continue
+        if tokens[0].rstrip(".").lower() != zone:
+            continue
+        if re.fullmatch(r"[0-9]{1,10}", tokens[6]) and int(tokens[6]) < 2**32:
+            return int(tokens[6])
     return None
 
 
@@ -112,5 +115,9 @@ def diagnose(conn: BindConnection, zone: str) -> dict:
             probes[name] = {"data": call(), "error": None}
         except Exception as exc:
             probes[name] = {"data": None, "error": f"{type(exc).__name__}: {exc}"}
+    soa = probes["soa"]["data"]
+    if soa is not None and _soa_serial(soa) is None:
+        # dig can exit zero for SERVFAIL, REFUSED and responses with no SOA.
+        probes["soa"]["error"] = "No complete SOA answer for this zone. Inspect rcode and flags."
     failed = [name for name, probe in probes.items() if probe["error"] is not None]
     return {"zone": zone, "probes": probes, "failedProbes": failed, "complete": not failed}

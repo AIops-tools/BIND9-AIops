@@ -1,5 +1,13 @@
 # Verification — BIND 9 AIops
 
+## Response integrity — v0.2.4 (2026-12-29)
+
+Treat failed, truncated, missing or malformed SOA answers as incomplete even when dig exits zero. Match the requested owner and check serial bounds. Expand command and preview coverage.
+
+Local regressions in `tests/test_response_integrity.py` exercise strict command fixtures. No new live deployment verification is claimed. These checks cover the tested paths and do not validate every upstream response schema.
+
+References include [BIND dig manual](https://bind9.readthedocs.io/en/latest/manpages.html#dig) and [RFC 1035 §3.3.13](https://www.rfc-editor.org/rfc/rfc1035#section-3.3.13). The decision to require data for a JSON read is a client contract.
+
 ## Source-backed commands
 
 The [ISC BIND 9 Administrator Reference Manual](https://bind9.readthedocs.io/en/stable/manpages.html), checked 2026-11-04, documents `rndc status`, `zonestatus`, `validation status`, `dnssec -status`, `managed-keys status`, `serve-stale status`, `showzone`, `fetchlimit`, `secroots -`, argument-free `tcp-timeouts`, `signing -list`, `reload`, `refresh`, `retransfer`, `notify`, `flushname`, `named-checkconf -z`, and `dig`. The `-` on `secroots` returns output on the RNDC response channel instead of writing a dump file; `tcp-timeouts` with no arguments only displays values. The implementation uses fixed argument lists without shell interpolation. The [DNSSEC guide](https://bind9.readthedocs.io/en/stable/dnssec-guide.html) documents validation failure modes; this tool reports status rather than asserting root cause from one response.
