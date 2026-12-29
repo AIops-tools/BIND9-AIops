@@ -70,6 +70,7 @@ SOA = "example.org. 300 IN SOA ns.example.org. hostmaster.example.org. 42 3600 9
         "",
         HEADER,
         HEADER.replace("NOERROR", "SERVFAIL"),
+        HEADER + "example.org. 60 IN CNAME other.org.\n",
         HEADER.replace("NOERROR", "NXDOMAIN"),
         HEADER + ";; flags: qr tc;\n" + SOA,
         HEADER + SOA.replace("42", "invalid"),
